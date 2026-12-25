@@ -89,7 +89,7 @@ export function HomePage() {
             <span>•</span>
             <span>{save.relicsFound.length} / {ALL_RELICS.length} Relics</span>
             <span>•</span>
-            <span>4 Chapters</span>
+            <span>{CHAPTERS.length} Chapters • 12 Bosses</span>
           </div>
         </div>
       </section>
@@ -103,18 +103,18 @@ export function HomePage() {
             Seven winters since the Great Bell last rang.
           </h2>
           <p className="solis-serif text-lg sm:text-xl leading-relaxed text-umber">
-            Climb four sunlit realms—from the petal-strewn terraces of dawn to the silent Cloud Crown.
+            Climb twelve sunlit realms—from the petal-strewn terraces of dawn to the towering Solstice Zenith.
             Grapple across floating paper lanterns, push through cracked stone walls hiding forgotten Memory Echoes,
             and parry white-flashing ink spirits with your lantern staff to awaken the morning once more.
           </p>
         </section>
 
-        {/* 4 Illustrated Watercolor Chapter Postcards */}
+        {/* 12 Illustrated Watercolor Chapter Postcards */}
         <section className="space-y-6">
           <div className="flex items-end justify-between border-b border-umber/20 pb-3">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-terracotta">The Ascent</div>
-              <h2 className="solis-serif text-3xl font-bold text-ink">Four Sunlit Chapters</h2>
+              <h2 className="solis-serif text-3xl font-bold text-ink">Twelve Sunlit Chapters</h2>
             </div>
             <Link to="/journal" className="text-xs font-semibold text-terracotta hover:underline">
               Open Field Journal →

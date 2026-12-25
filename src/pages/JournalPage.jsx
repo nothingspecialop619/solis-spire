@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Play, Sparkles, Bell, Shield, BookOpen, ExternalLink } from 'lucide-react';
-import { CHAPTERS, ALL_ECHOES, ALL_RELICS } from '../lib/worldData';
+import { CHAPTERS, ALL_ECHOES, ALL_RELICS, TOTAL_BELLS } from '../lib/worldData';
 import { loadSave } from '../lib/storage';
 import { GoogleSaveButton } from '../components/GoogleSaveButton';
 
@@ -58,7 +58,7 @@ export function JournalPage() {
           </div>
           <div className="solis-paper rounded-2xl p-5">
             <Bell className="w-5 h-5 text-sage mx-auto mb-1" />
-            <div className="solis-serif text-3xl font-bold text-ink">{save.bellsRung.length}/8</div>
+            <div className="solis-serif text-3xl font-bold text-ink">{save.bellsRung.length}/{TOTAL_BELLS}</div>
             <div className="text-[11px] uppercase tracking-wider text-umber">Bells Awakened</div>
           </div>
           <div className="solis-paper rounded-2xl p-5">
@@ -68,22 +68,22 @@ export function JournalPage() {
           </div>
         </div>
 
-        {/* Chapter Select */}
+        {/* Chapter Select (12 Chapters!) */}
         <section className="space-y-4">
-          <h2 className="solis-serif text-3xl font-bold text-ink border-b border-umber/20 pb-2">Chapter Map</h2>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <h2 className="solis-serif text-3xl font-bold text-ink border-b border-umber/20 pb-2">12-Chapter Spire Atlas</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {CHAPTERS.map((ch) => (
               <Link
                 key={ch.id}
                 to={`/play?ch=${ch.id}`}
-                className="solis-paper rounded-2xl p-5 flex items-center justify-between gap-4 hover:-translate-y-0.5 transition"
+                className="solis-paper rounded-2xl p-4 flex items-center justify-between gap-3 hover:-translate-y-0.5 transition"
               >
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl shrink-0" style={{ background: `linear-gradient(150deg, ${ch.skyTop}, ${ch.skyBot})` }} />
-                  <div>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-xl shrink-0" style={{ background: `linear-gradient(150deg, ${ch.skyTop}, ${ch.skyBot})` }} />
+                  <div className="min-w-0">
                     <div className="text-[10px] font-bold uppercase tracking-widest text-terracotta">Chapter {ch.id}</div>
-                    <div className="solis-serif text-2xl font-bold text-ink">{ch.title}</div>
-                    <div className="solis-serif italic text-xs text-umber">{ch.subtitle}</div>
+                    <div className="solis-serif text-xl font-bold text-ink truncate">{ch.title}</div>
+                    <div className="solis-serif italic text-[11px] text-umber truncate">{ch.boss?.name || ch.subtitle}</div>
                   </div>
                 </div>
                 <Play className="w-4 h-4 text-terracotta shrink-0" />

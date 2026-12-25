@@ -465,7 +465,7 @@ export function SolisCanvas({ mode = 'play', chapterId = 1, onChapterClear, onEc
         if (h.invuln <= 0 && Math.abs(h.x - b.x) < 48 && Math.abs(h.y - b.y) < 56) hurtHero(s, b.dmg, b.x);
       } else if (ch.boss && ch.boss.hp <= 0 && !s.bossDone) {
         s.bossDone = true; grantXp(s, 110 + ch.id * 30);
-        if (ch.id === 4) { const sv = loadSave(); writeSave({ ...sv, wardenDefeated: true }); }
+        if (ch.id === CHAPTERS.length) { const sv = loadSave(); writeSave({ ...sv, wardenDefeated: true }); }
         s.rings.push({ x: ch.boss.x, y: ch.boss.y, r: 20, maxR: 320, col: '#FFF5D6', life: 0.9 });
         playSfx('chapter', soundRef.current);
         showBanner(`${ch.boss.name} Defeated!`, 'Complete all bells & enter the Sun Gate!', 4000);
@@ -793,7 +793,7 @@ export function SolisCanvas({ mode = 'play', chapterId = 1, onChapterClear, onEc
           <div className="solis-paper max-w-md w-full rounded-3xl p-8 text-center space-y-4">
             <div className="text-xs uppercase tracking-[0.26em] text-terracotta font-semibold">Pilgrimage Complete</div>
             <h2 className="solis-serif text-4xl font-bold text-ink">The Sun Rises Again</h2>
-            <p className="solis-serif italic text-base text-umber">Every Guardian has bowed and the Cloud Crown sings across the sky.</p>
+            <p className="solis-serif italic text-base text-umber">All twelve Guardians have bowed and Solstice Zenith sings across the sky.</p>
             <div className="flex justify-center gap-3 pt-2">
               <button type="button" onClick={() => initWorld(1)} className="solis-pill">Ascend Again</button>
               <button type="button" onClick={onExit} className="solis-glass">Home</button>
