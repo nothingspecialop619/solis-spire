@@ -118,13 +118,10 @@ export function SolisCanvas({ mode = 'play', chapterId = 1, onChapterClear, onEc
     const s = stateRef.current; if (!s || mode !== 'play' || s.fallen) return;
     const h = s.hero;
     if (h.onGround || h.coyote > 0) {
-      h.vy = -575; h.onGround = false; h.coyote = 0; h.jumps = 1; h.sx = 0.78; h.sy = 1.24;
+      h.vy = -465; h.onGround = false; h.coyote = 0; h.jumps = 1; h.sx = 0.82; h.sy = 1.18;
       playSfx('jump', soundRef.current);
-    } else if (h.wallSlide !== 0) {
-      h.vy = -555; h.vx = -h.wallSlide * 360; h.dir = -h.wallSlide; h.jumps = 1; h.sx = 0.76; h.sy = 1.26;
-      playSfx('walljump', soundRef.current);
     } else if (h.jumps > 0) {
-      h.vy = -525; h.jumps -= 1; h.sx = 0.8; h.sy = 1.22;
+      h.vy = -425; h.jumps = 0; h.sx = 0.84; h.sy = 1.16;
       for (let i = 0; i < 8; i++) s.sparks.push({ x: h.x + (Math.random() - 0.5) * 18, y: h.y + h.h / 2, vx: (Math.random() - 0.5) * 110, vy: 20 + Math.random() * 60, life: 0.35, r: 3.5, col: s.ch.sunColor });
       playSfx('jump', soundRef.current);
     }
@@ -162,7 +159,7 @@ export function SolisCanvas({ mode = 'play', chapterId = 1, onChapterClear, onEc
     if (bestL) {
       const ang = Math.atan2(bestL.y - h.y, bestL.x - h.x);
       h.vx = Math.cos(ang) * 650; h.vy = Math.sin(ang) * 600 - 110; h.dir = bestL.x >= h.x ? 1 : -1;
-      h.jumps = 1; h.dashTimer = 0.24; h.dashCd = 0.7; h.invuln = Math.max(h.invuln, 0.38);
+      h.dashTimer = 0.24; h.dashCd = 0.7; h.invuln = Math.max(h.invuln, 0.38);
       h.grappleLine = { x: bestL.x, y: bestL.y, life: 0.28 }; bestL.glow = 1;
       s.rings.push({ x: bestL.x, y: bestL.y, r: 8, maxR: 60, col: '#FFE599', life: 0.35 });
       playSfx('lantern', soundRef.current);
@@ -415,7 +412,7 @@ export function SolisCanvas({ mode = 'play', chapterId = 1, onChapterClear, onEc
         }
         // Stomp check!
         if (h.vy > 80 && Math.abs(h.x - e.x) < 28 && h.y + h.h / 2 >= e.y - 24 && h.y + h.h / 2 <= e.y + 8) {
-          e.hp -= Math.round(h.atk * 1.8); e.flash = 0.16; h.vy = -510; h.jumps = 1;
+          e.hp -= Math.round(h.atk * 1.8); e.flash = 0.16; h.vy = -390;
           s.hitstop = 0.045; s.floaters.push({ x: e.x, y: e.y - 30, txt: 'STOMP!', col: '#FFE8A3', life: 0.7 }); playSfx('parry', soundRef.current);
           if (e.hp <= 0) grantXp(s, 32);
         } else if (h.invuln <= 0 && Math.hypot(h.x - e.x, h.y - e.y) < 30) {
