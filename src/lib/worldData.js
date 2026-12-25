@@ -16,7 +16,7 @@ export const CHAPTERS = [
     platforms: [
       { x: -120, y: 470, w: 620, h: 240, grass: true },
       { x: 560, y: 430, w: 280, h: 280, grass: true },
-      { x: 640, y: 270, w: 190, h: 26, grass: true },
+      { x: 640, y: 305, w: 190, h: 26, grass: true },
       { x: 920, y: 455, w: 360, h: 260, grass: true },
       { x: 1360, y: 400, w: 240, h: 310, grass: true },
       { x: 1620, y: 245, w: 46, h: 215, wall: true },
@@ -78,7 +78,7 @@ export const CHAPTERS = [
       { x: 860, y: 430, w: 340, h: 280, grass: true },
       { x: 1310, y: 345, w: 180, h: 26, grass: true, crumble: true },
       { x: 1620, y: 455, w: 360, h: 260, grass: true },
-      { x: 1710, y: 270, w: 190, h: 26, grass: true },
+      { x: 1710, y: 320, w: 190, h: 26, grass: true },
       { x: 2090, y: 380, w: 220, h: 26, grass: true, crumble: true },
       { x: 2420, y: 430, w: 280, h: 280, grass: true },
       { x: 2780, y: 440, w: 880, h: 270, grass: true },

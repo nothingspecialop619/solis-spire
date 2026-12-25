@@ -118,10 +118,10 @@ export function SolisCanvas({ mode = 'play', chapterId = 1, onChapterClear, onEc
     const s = stateRef.current; if (!s || mode !== 'play' || s.fallen) return;
     const h = s.hero;
     if (h.onGround || h.coyote > 0) {
-      h.vy = -465; h.onGround = false; h.coyote = 0; h.jumps = 1; h.sx = 0.82; h.sy = 1.18;
+      h.vy = -515; h.onGround = false; h.coyote = 0; h.jumps = 1; h.sx = 0.82; h.sy = 1.18;
       playSfx('jump', soundRef.current);
     } else if (h.jumps > 0) {
-      h.vy = -425; h.jumps = 0; h.sx = 0.84; h.sy = 1.16;
+      h.vy = -475; h.jumps = 0; h.sx = 0.84; h.sy = 1.16;
       for (let i = 0; i < 8; i++) s.sparks.push({ x: h.x + (Math.random() - 0.5) * 18, y: h.y + h.h / 2, vx: (Math.random() - 0.5) * 110, vy: 20 + Math.random() * 60, life: 0.35, r: 3.5, col: s.ch.sunColor });
       playSfx('jump', soundRef.current);
     }
@@ -370,7 +370,23 @@ export function SolisCanvas({ mode = 'play', chapterId = 1, onChapterClear, onEc
         grantXp(s, 55); showBanner(`Relic Discovered: ${r.name}`, 'Saved in your Field Journal!', 3600);
       }
 
-      for (const b of ch.bells) { b.swingV += (-b.swing * 28 - b.swingV * 2.2) * dt; b.swing += b.swingV * dt; }
+      for (const b of ch.bells) {
+        b.swingV += (-b.swing * 28 - b.swingV * 2.2) * dt;
+        b.swing += b.swingV * dt;
+        // Touching or passing right through a hanging bell rings it automatically too!
+        if (!b.rung && Math.hypot(b.x - h.x, (b.y - 20) - h.y) < 56) {
+          b.rung = true;
+          b.swingV = (h.dir || 1) * 6.8;
+          const sv = loadSave();
+          if (!sv.bellsRung.includes(b.id)) writeSave({ ...sv, bellsRung: [...sv.bellsRung, b.id] });
+          h.hp = Math.min(h.maxHp, h.hp + 25);
+          h.light = h.maxLight;
+          grantXp(s, 35);
+          s.rings.push({ x: b.x, y: b.y - 16, r: 12, maxR: 150, col: '#F5CB76', life: 0.6 });
+          s.floaters.push({ x: b.x, y: b.y - 46, txt: 'BELL AWAKENED!', col: '#FFF5D6', life: 1.0 });
+          playSfx('bell', soundRef.current);
+        }
+      }
       for (const l of ch.lanterns) l.glow = Math.max(0, l.glow - dt * 1.8);
 
       // Staff Slash Hitbox
@@ -469,7 +485,15 @@ export function SolisCanvas({ mode = 'play', chapterId = 1, onChapterClear, onEc
       const bellsDone = ch.bells.filter((b) => b.rung).length;
       const bossDead = !ch.boss || ch.boss.hp <= 0;
       const gateOpen = bellsDone >= ch.bells.length && bossDead;
-      if (!s.ended && gateOpen && Math.hypot(h.x - ch.gateX, h.y - (ch.gateY - 40)) < 56) {
+      const nearGate = Math.hypot(h.x - ch.gateX, h.y - (ch.gateY - 40)) < 90;
+      if (nearGate && !gateOpen) {
+        s.gateHint = !bossDead
+          ? `Defeat ${ch.boss.name} first!`
+          : `Ring ${ch.bells.length - bellsDone} more Bell${ch.bells.length - bellsDone > 1 ? 's' : ''} behind you!`;
+      } else {
+        s.gateHint = null;
+      }
+      if (!s.ended && gateOpen && Math.hypot(h.x - ch.gateX, h.y - (ch.gateY - 40)) < 64) {
         s.ended = true; playSfx('chapter', soundRef.current);
         const sv = loadSave(); writeSave({ ...sv, chapterUnlocked: Math.min(CHAPTERS.length, Math.max(sv.chapterUnlocked || 1, ch.id + 1)), lastChapter: Math.min(CHAPTERS.length, ch.id + 1) });
         if (ch.id >= CHAPTERS.length) setVictory(true); else onChapterClear?.(ch.id + 1);
@@ -610,9 +634,13 @@ export function SolisCanvas({ mode = 'play', chapterId = 1, onChapterClear, onEc
       for (const b of ch.bells) {
         ctx.save(); ctx.translate(b.x, b.y - 38); ctx.rotate(b.swing);
         ctx.strokeStyle = '#5B4636'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 16); ctx.stroke();
-        ctx.shadowColor = b.rung ? '#F5CB76' : 'transparent'; ctx.shadowBlur = b.rung ? 18 : 0;
-        ctx.fillStyle = b.rung ? '#F5CB76' : '#A67C52';
+        ctx.shadowColor = b.rung ? '#F5CB76' : '#FFE8A3'; ctx.shadowBlur = b.rung ? 18 : 8 + Math.sin(s.time * 5) * 4;
+        ctx.fillStyle = b.rung ? '#F5CB76' : '#C88D52';
         ctx.beginPath(); ctx.moveTo(-14, 34); ctx.quadraticCurveTo(-12, 14, 0, 14); ctx.quadraticCurveTo(12, 14, 14, 34); ctx.closePath(); ctx.fill(); ctx.restore();
+        if (!b.rung) {
+          ctx.fillStyle = '#FFF5D6'; ctx.font = 'bold 10px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('RING', b.x, b.y - 48 + Math.sin(s.time * 4) * 3);
+        }
       }
 
       // Secrets
@@ -646,7 +674,15 @@ export function SolisCanvas({ mode = 'play', chapterId = 1, onChapterClear, onEc
       ctx.save(); ctx.translate(ch.gateX, ch.gateY);
       ctx.strokeStyle = gateOpen ? ch.accent : '#6B6560'; ctx.lineWidth = 10;
       ctx.beginPath(); ctx.arc(0, -40, 42, Math.PI, 0); ctx.lineTo(42, 0); ctx.moveTo(-42, -40); ctx.lineTo(-42, 0); ctx.stroke();
-      if (gateOpen) { ctx.fillStyle = ch.sunColor; ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(0, -40, 36, Math.PI, 0); ctx.lineTo(36, 0); ctx.lineTo(-36, 0); ctx.closePath(); ctx.fill(); }
+      if (gateOpen) {
+        ctx.fillStyle = ch.sunColor; ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(0, -40, 36, Math.PI, 0); ctx.lineTo(36, 0); ctx.lineTo(-36, 0); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1; ctx.fillStyle = '#FFF5D6'; ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('NEXT CHAPTER →', 0, -96 + Math.sin(s.time * 4) * 3);
+      } else if (s.gateHint) {
+        ctx.fillStyle = 'rgba(42,33,27,0.88)'; ctx.beginPath(); ctx.roundRect(-115, -124, 230, 32, 10); ctx.fill();
+        ctx.fillStyle = '#FFE8A3'; ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`🔒 ${s.gateHint}`, 0, -104);
+      }
       ctx.restore();
 
       // Enemies
